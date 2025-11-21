@@ -1,28 +1,39 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import * as React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Image } from 'react-native';
+import { Provider } from 'react-redux';
+import { store } from './src/app/store';
+import TodoScreen from './src/screens/TodoScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+const Tab = createBottomTabNavigator();
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
+export default function App() {
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.tsx" />
-    </View>
+    <Provider store={store}>
+      <NavigationContainer>
+        <Tab.Navigator
+          screenOptions={({ route }) => ({
+            tabBarIcon: ({ focused }) => {
+              let icon;
+              if (route.name === 'Home') {
+                icon = focused
+                  ? require('./assets/icons/home-active.png')
+                  : require('./assets/icons/home.png');
+              } else if (route.name === 'Profile') {
+                icon = focused
+                  ? require('./assets/icons/profile-active.png')
+                  : require('./assets/icons/profile.png');
+              }
+              return <Image source={icon} style={{ width: 25, height: 25 }} />;
+            },
+          })}
+        >
+          <Tab.Screen name="Home" component={TodoScreen} />
+          <Tab.Screen name="Profile" component={ProfileScreen} />
+        </Tab.Navigator>
+      </NavigationContainer>
+    </Provider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
